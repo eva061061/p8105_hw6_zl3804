@@ -88,3 +88,39 @@ city_results |>
 ```
 The plot shows substantial variation in the adjusted odds ratios of a homicide being solved for male versus female victims across cities. Most point estimates are below 1, suggesting that homicides of male victims are generally less likely to be solved than those of female victims after adjusting for age and race, although the majority of 95% confidence intervals cross 1 and are therefore consistent with no difference. A few cities (e.g., Albuquerque, NM) show elevated odds ratios with wide intervals, while others such as New York, Chicago, and Cincinnati have lower estimates. The wide confidence intervals in several cities reflect limited sample sizes or sparse data for certain covariate combinations.
 
+
+# Problem 2 
+
+```{r}
+data("weather_df")
+weather <- weather_df  
+```
+Bootstrap (5000 samples). Quantities: \(R^2\) from the model and the ratio of coefficients on `tmin` / `prcp`.
+
+
+
+```{r p2-bootstrap}
+set.seed(123) 
+
+n_boot <- 5000
+n <- nrow(weather)
+
+boot_results <- map_dfr(1:n_boot, function(i) {
+  boot_idx <- sample(n, n, replace = TRUE)
+  boot_dat <- weather[boot_idx, ]
+  
+  fit <- lm(tmax ~ tmin + prcp, data = boot_dat)
+  
+
+  r2 <- glance(fit)$r.squared
+  
+  coefs <- tidy(fit)
+  beta_tmin <- coefs$estimate[coefs$term == "tmin"]
+  beta_prcp <- coefs$estimate[coefs$term == "prcp"]
+  ratio <- beta_tmin / beta_prcp
+  
+  tibble(r2 = r2, ratio = ratio)
+})
+```
+
+
