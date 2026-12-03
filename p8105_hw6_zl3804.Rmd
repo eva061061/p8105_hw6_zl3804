@@ -1,0 +1,8 @@
+---
+title: "p8105_hw6_zl3804.Rmd"
+author: "Zhuoxuan Li"
+date: "2026-12-03"
+output: github_document
+---
+
+
