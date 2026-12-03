@@ -14,7 +14,7 @@ library(p8105.datasets)
 
 ```
 
-# Prob 1
+# Problem 1
 
 ```{r}
 homicides <- read_csv("data/homicide-data.csv") |>
@@ -167,3 +167,21 @@ ratio_hi = quantile(ratio, 0.975)
 Using the 2.5% and 97.5% quantiles of the 5000 bootstrap estimates, the 95% confidence interval for \(\hat{r}^2\) is (0.934, 0.947). This indicates that, with 95% confidence, the proportion of variation in maximum temperature explained by minimum temperature and precipitation lies between approximately 0.934 and 0.947.
 
 The 95% confidence interval for the ratio \(\hat{\beta}_{\text{tmin}} / \hat{\beta}_{\text{prcp}}\) is (–279.3, –125.3). The interval lies entirely below zero, consistent with the negative point estimates observed in the bootstrap distribution.
+
+
+# Problem 3
+
+```{r p3-data}
+bw <- read_csv("data/birthweight.csv") |>
+  mutate(
+    babysex = factor(babysex, levels = c(1, 2), labels = c("Male", "Female")),
+    frace = factor(frace),
+    mrace = factor(mrace),
+    malform = factor(malform, levels = c(0, 1), labels = c("Absent", "Present"))
+    
+  )
+
+bw |>
+  summarise(across(everything(), ~ sum(is.na(.)))) |>
+  pivot_longer(everything(), names_to = "var", values_to = "n_missing")
+```
