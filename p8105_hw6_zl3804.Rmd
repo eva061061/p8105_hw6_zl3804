@@ -185,3 +185,32 @@ bw |>
   summarise(across(everything(), ~ sum(is.na(.)))) |>
   pivot_longer(everything(), names_to = "var", values_to = "n_missing")
 ```
+
+Propose a multiple linear regression model for birth weight (`bwt`) that includes gestational age (`gaweeks`), birth length (`blength`), head circumference (`bhead`), infant sex (`babysex`), maternal age (`momage`), pre-pregnancy BMI (`ppbmi`), average cigarettes smoked per day (`smoken`), gestational weight gain (`wtgain`), and presence of malformations (`malform`).
+
+```{r p3-model}
+
+mod_prop <- lm(
+  bwt ~ gaweeks + blength + bhead + babysex + momage + ppbmi + smoken + wtgain + malform,
+  data = bw
+)
+
+
+bw_aug <- bw |>
+  add_predictions(mod_prop) |>
+  add_residuals(mod_prop)
+
+ggplot(bw_aug, aes(x = pred, y = resid)) +
+  geom_point(alpha = 0.3) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+  labs(
+    title = "Residuals vs fitted values – proposed birthweight model",
+    x = "Fitted values",
+    y = "Residuals"
+  ) +
+  theme_minimal(base_size = 12)
+
+```
+
+
+The residuals-versus-fitted plot shows that residuals are generally centered around zero across most of the range of fitted values, with no strong systematic curvature, suggesting that the linear specification is reasonable. However, there is mild heteroscedasticity: the spread of residuals increases somewhat as fitted values increase, and a small number of large positive outliers are visible (residuals > 1500–2000 g). The bulk of observations cluster around fitted values of approximately 3000–3500 g, which corresponds to the typical range of birth weights. Overall the plot supports the adequacy of the proposed model while indicating that variance is not perfectly constant.
