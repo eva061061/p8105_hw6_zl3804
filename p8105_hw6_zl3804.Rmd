@@ -123,4 +123,27 @@ boot_results <- map_dfr(1:n_boot, function(i) {
 })
 ```
 
+Distributions + 95% percentile CIs:
 
+```{r p2-plots, fig.width=10, fig.height=5}
+
+p1 <- ggplot(boot_results, aes(x = r2)) +
+  geom_histogram(bins = 40, fill = "steelblue", color = "white") +
+  labs(title = expression(Bootstrap~distribution~of~hat(r)^2),
+       x = expression(hat(r)^2), y = "Count") +
+  theme_minimal(base_size = 12)
+
+
+p2 <- ggplot(boot_results, aes(x = ratio)) +
+  geom_histogram(bins = 40, fill = "darkorange", color = "white") +
+  labs(title = expression(Bootstrap~distribution~of~hat(beta)[1]/hat(beta)[2]),
+       x = expression(hat(beta)[tmin]/hat(beta)[prcp]), y = "Count") +
+  theme_minimal(base_size = 12)
+
+
+p1
+p2
+```
+The bootstrap distribution of \(\hat{r}^2\) is approximately symmetric and unimodal, centered around 0.941–0.942, with values ranging roughly from 0.930 to 0.950. The distribution is relatively tight, indicating that the proportion of variance in maximum temperature explained by minimum temperature and precipitation is estimated with good precision.
+
+In contrast, the bootstrap distribution of \(\hat{\beta}_{\text{tmin}} / \hat{\beta}_{\text{prcp}}\) is left-skewed, with a peak around –170 to –180 and a longer tail extending toward more negative values (approximately –350). Most estimates fall between –250 and –120. The negative values reflect that the coefficient on precipitation is typically small and positive while the coefficient on minimum temperature is large and positive, resulting in a large negative ratio.
