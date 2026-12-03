@@ -5,4 +5,67 @@ date: "2026-12-03"
 output: github_document
 ---
 
+```{r}
+library(tidyverse)
+library(broom)
+library(purrr)
+library(modelr)
+library(p8105.datasets)
+
+```
+
+# Prob 1
+
+```{r}
+homicides <- read_csv("data/homicide-data.csv") |>
+  mutate(
+    city_state = paste(city, state, sep = ", "),
+    solved = disposition == "Closed by arrest",  
+    victim_age = as.numeric(victim_age)
+  ) |>
+  filter(
+    !city_state %in% c("Dallas, TX", "Phoenix, AZ", "Kansas City, MO", "Tulsa, AL"),
+    victim_race %in% c("White", "Black")
+  ) |>
+  drop_na(victim_age, victim_sex, victim_race)  
+```
+
+Logistic regression + adjusted OR (male vs female):
+
+
+```{r}
+balt <- homicides |> filter(city_state == "Baltimore, MD")
+
+fit_balt <- glm(
+  solved ~ victim_age + victim_sex + victim_race,
+  data = balt,
+  family = binomial
+)
+
+tidy_balt <- tidy(fit_balt, conf.int = TRUE, exponentiate = TRUE)
+
+
+tidy_balt |>
+  filter(term == "victim_sexMale") |>
+  select(estimate, conf.low, conf.high)
+```
+
+Tidy pipeline for every city (map + list-columns + unnest):
+
+```{r}
+city_results <- homicides |>
+  group_by(city_state) |>
+  nest() |>
+  mutate(
+    model = map(data, ~ glm(solved ~ victim_age + victim_sex + victim_race,
+                            data = .x, family = binomial)),
+    tidy = map(model, ~ tidy(.x, conf.int = TRUE, exponentiate = TRUE)),
+    or_male = map(tidy, ~ .x |> filter(term == "victim_sexMale") |>
+                    select(estimate, conf.low, conf.high))
+  ) |>
+  select(city_state, or_male) |>
+  unnest(or_male) |>
+  arrange(estimate)  # order by estimated OR
+```
+
 
