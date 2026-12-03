@@ -50,7 +50,7 @@ tidy_balt |>
   select(estimate, conf.low, conf.high)
 ```
 
-Tidy pipeline for every city (map + list-columns + unnest):
+Tidy pipeline for every city :
 
 ```{r}
 city_results <- homicides |>
@@ -67,5 +67,24 @@ city_results <- homicides |>
   unnest(or_male) |>
   arrange(estimate)  # order by estimated OR
 ```
+Plot:
 
+
+```{r p1-plot, fig.width=8, fig.height=10}
+city_results |>
+  mutate(city_state = fct_reorder(city_state, estimate)) |>
+  ggplot(aes(x = estimate, y = city_state)) +
+  geom_point() +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "gray40") +
+  labs(
+    title = "Adjusted odds ratio of homicide being solved (male vs female victims)",
+    subtitle = "Logistic regression adjusted for victim age and race; ordered by OR",
+    x = "Adjusted odds ratio (95% CI)",
+    y = NULL
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(axis.text.y = element_text(size = 9))
+```
+The plot shows substantial variation in the adjusted odds ratios of a homicide being solved for male versus female victims across cities. Most point estimates are below 1, suggesting that homicides of male victims are generally less likely to be solved than those of female victims after adjusting for age and race, although the majority of 95% confidence intervals cross 1 and are therefore consistent with no difference. A few cities (e.g., Albuquerque, NM) show elevated odds ratios with wide intervals, while others such as New York, Chicago, and Cincinnati have lower estimates. The wide confidence intervals in several cities reflect limited sample sizes or sparse data for certain covariate combinations.
 
