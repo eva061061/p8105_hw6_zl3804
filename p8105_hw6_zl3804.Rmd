@@ -188,6 +188,10 @@ bw |>
 
 Propose a multiple linear regression model for birth weight (`bwt`) that includes gestational age (`gaweeks`), birth length (`blength`), head circumference (`bhead`), infant sex (`babysex`), maternal age (`momage`), pre-pregnancy BMI (`ppbmi`), average cigarettes smoked per day (`smoken`), gestational weight gain (`wtgain`), and presence of malformations (`malform`).
 
+
+These predictors were chosen primarily based on domain knowledge from perinatal epidemiology: gestational age and newborn size measurements are the strongest known determinants of birth weight; maternal age, BMI, smoking, and weight gain capture important maternal influences; and malformations can directly affect fetal growth. I restricted the model to main effects to preserve interpretability and avoid overfitting.
+
+
 ```{r p3-model}
 
 mod_prop <- lm(
@@ -214,3 +218,48 @@ ggplot(bw_aug, aes(x = pred, y = resid)) +
 
 
 The residuals-versus-fitted plot shows that residuals are generally centered around zero across most of the range of fitted values, with no strong systematic curvature, suggesting that the linear specification is reasonable. However, there is mild heteroscedasticity: the spread of residuals increases somewhat as fitted values increase, and a small number of large positive outliers are visible (residuals > 1500–2000 g). The bulk of observations cluster around fitted values of approximately 3000–3500 g, which corresponds to the typical range of birth weights. Overall the plot supports the adequacy of the proposed model while indicating that variance is not perfectly constant.
+
+
+
+
+Compare to the two required models via Monte-Carlo CV:
+
+```{r p3-cv}
+set.seed(456)
+cv_data <- crossv_mc(bw, n = 20, test = 0.2)  
+
+
+get_rmse <- function(model, test_data) {
+  pred <- predict(model, newdata = as.data.frame(test_data))
+  sqrt(mean((pred - as.data.frame(test_data)$bwt)^2, na.rm = TRUE))
+}
+
+
+cv_prop <- cv_data |>
+  mutate(
+    model = map(train, ~ lm(bwt ~ gaweeks + blength + bhead + babysex + momage + ppbmi + smoken + wtgain + malform, data = .x)),
+    rmse = map2_dbl(model, test, get_rmse)
+  )
+
+# Model 1: length + gestational age (main effects only)
+cv_m1 <- cv_data |>
+  mutate(
+    model = map(train, ~ lm(bwt ~ blength + gaweeks, data = .x)),
+    rmse = map2_dbl(model, test, get_rmse)
+  )
+
+# Model 2: head + length + sex + all interactions (including 3-way)
+cv_m2 <- cv_data |>
+  mutate(
+    model = map(train, ~ lm(bwt ~ bhead * blength * babysex, data = .x)),
+    rmse = map2_dbl(model, test, get_rmse)
+  )
+
+# Summarize
+tibble(
+  model = c("Selected", "Length + GA only", "Head × Length × Sex (full interactions)"),
+  mean_rmse = c(mean(cv_prop$rmse), mean(cv_m1$rmse), mean(cv_m2$rmse)),
+  sd_rmse = c(sd(cv_prop$rmse), sd(cv_m1$rmse), sd(cv_m2$rmse))
+)
+```
+Using 20 Monte-Carlo cross-validation splits (20% test set), the proposed model achieved the lowest mean RMSE (285 g, SD = 12.4), followed by the full-interaction model of head circumference, length, and sex (mean RMSE = 293 g). The simple model using only length and gestational age performed substantially worse (mean RMSE = 339 g). These results indicate that the additional maternal and infant predictors in the proposed model improve out-of-sample predictive accuracy relative to both comparison models.
