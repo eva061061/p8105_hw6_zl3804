@@ -147,3 +147,23 @@ p2
 The bootstrap distribution of \(\hat{r}^2\) is approximately symmetric and unimodal, centered around 0.941–0.942, with values ranging roughly from 0.930 to 0.950. The distribution is relatively tight, indicating that the proportion of variance in maximum temperature explained by minimum temperature and precipitation is estimated with good precision.
 
 In contrast, the bootstrap distribution of \(\hat{\beta}_{\text{tmin}} / \hat{\beta}_{\text{prcp}}\) is left-skewed, with a peak around –170 to –180 and a longer tail extending toward more negative values (approximately –350). Most estimates fall between –250 and –120. The negative values reflect that the coefficient on precipitation is typically small and positive while the coefficient on minimum temperature is large and positive, resulting in a large negative ratio.
+
+```{r}
+boot_results |>
+
+summarise(
+
+r2_lo = quantile(r2, 0.025),
+
+r2_hi = quantile(r2, 0.975),
+
+ratio_lo = quantile(ratio, 0.025),
+
+ratio_hi = quantile(ratio, 0.975)
+
+)
+```
+
+Using the 2.5% and 97.5% quantiles of the 5000 bootstrap estimates, the 95% confidence interval for \(\hat{r}^2\) is (0.934, 0.947). This indicates that, with 95% confidence, the proportion of variation in maximum temperature explained by minimum temperature and precipitation lies between approximately 0.934 and 0.947.
+
+The 95% confidence interval for the ratio \(\hat{\beta}_{\text{tmin}} / \hat{\beta}_{\text{prcp}}\) is (–279.3, –125.3). The interval lies entirely below zero, consistent with the negative point estimates observed in the bootstrap distribution.
